@@ -20,7 +20,7 @@ x-bazarr: &bazarr
 services:
   sonarr:
     <<: *hotio
-    image: ghcr.io/hotio/sonarr:release-4.0.20.3014@sha256:897fc0a09c9949438d2763d9ee43ea40b052533f1d515a84101c91e75ed2dd04
+    image: ghcr.io/hotio/sonarr:release-4.0.20.3014@sha256:f52d44ca5aced86a0d35d892748f74ff83a55c752057237781d90c73ed234515
     volumes:
       - ${CONTRACT_STATE:?}/sonarr:/config
       - ${CONTRACT_MEDIA:?}:${CONTRACT_MEDIA:?}
