@@ -546,7 +546,7 @@ Setup facts for this stack:
 | `bun run --bun contract` | builds zimuarr, starts it with a key it generates and runs every contract case but C5 |
 | `bun run --bun contract:full` | the same with C5 (a 35-minute translation) |
 | `bun run --bun contract:down` | removes the run's services, their volumes and `tests/contract/.state/` |
-| `prek run --all-files --hook-stage manual` | the same hooks CI runs before the browser tests |
+| `prek run --all-files --hook-stage manual` | the same hooks CI runs before the browser tests. Requires prek 0.5.0 or later and `uv` on `PATH` |
 
 ## Project structure
 
