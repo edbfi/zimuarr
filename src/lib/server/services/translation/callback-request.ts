@@ -13,8 +13,7 @@ export interface CallbackRequest {
 }
 
 export type ParsedCallbackRequest =
-	| { ok: true; request: CallbackRequest }
-	| { ok: false; reason: string };
+	{ ok: true; request: CallbackRequest } | { ok: false; reason: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
