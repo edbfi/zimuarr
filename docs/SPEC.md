@@ -546,7 +546,7 @@ Setup facts for this stack:
 | `bun run --bun contract` | builds zimuarr, starts it with a key it generates and runs every contract case but C5 |
 | `bun run --bun contract:full` | the same with C5 (a 35-minute translation) |
 | `bun run --bun contract:down` | removes the run's services, their volumes and `tests/contract/.state/` |
-| `prek run --all-files --hook-stage manual` | everything CI's `checks` job runs |
+| `prek run --all-files --hook-stage manual` | the same hooks CI runs before the browser tests |
 
 ## Project structure
 
@@ -680,7 +680,7 @@ export const GET: RequestHandler = async () => healthResponse(await checkHealth(
   ([SPEC-contract-spike.md](SPEC-contract-spike.md)), with a master key the harness generates for
   each run and a database under `tests/contract/.state/`. `bun run --bun test` and prek run only the
   `unit` project.
-- prek runs the unit tests (`tests` hook); CI's `smoke` job builds with no key and runs `smoke`.
+- prek runs the unit tests (`tests` hook). CI builds with no key and runs `smoke`.
 
 ## CI and repo tooling
 
@@ -688,9 +688,10 @@ zimuarr is a Bun web repo with edbfi-ci's Bun web templates:
 - `.pre-commit-config.yaml`: Biome, `biome-migrate`, `check-peers`, the `tests` hook, plus a
   `check` hook (`bun run --bun check`), keeping the vendored-skill exclusions and the `docs-set`
   hook.
-- `.github/workflows/ci.yml`: `checks` (prek), `smoke` (Chromium install, build, smoke), `contract`
-  and `audit` (outside PRs); `checks`, `smoke` and `contract` sit behind `ci-ok`, every job that
-  installs runs with failing `node`, `npm` and `npx` on `PATH`, and the weekly run is `7 5 * * 0`.
+- In `.github/workflows/ci.yml`, `checks` installs Python 3.15 with uv before prek and shares one
+  Bun install across prek, the Chromium install, build and smoke tests. `ci-ok` requires both
+  `checks` and `contract`. Only runs outside PRs include `audit`. Every job that installs Bun
+  dependencies runs with failing `node`, `npm` and `npx` on `PATH`. The weekly run is `7 5 * * 0`.
 - `contract` (a departure from the template, approved with `contract-spike`) picks its cases inside
   the job with `tests/contract/select.ts`: nothing for a pull request of only Markdown, `docs/`,
   `.impeccable/` or images (it passes as not applicable); every case for the weekly and manual
