@@ -416,7 +416,7 @@ async function metadata<T>(what: string, lookup: () => Promise<T>, run: Run): Pr
 function pinnedVersion(image: string): string {
 	const tag = image.split("@")[0]?.split(":").at(-1) ?? "";
 	return tag
-		.replace(/^release-/, "")
+		.replace(/^release-v?(?=\d)/, "")
 		.replace(/-alpine$/, "")
 		.replace(/-cli-ls\d+$/, "");
 }

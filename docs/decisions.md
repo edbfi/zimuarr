@@ -282,9 +282,9 @@ terms, data, screens, configuration, provider abstractions, events, service name
 except Lingarr's name at the callback boundary and in the onboarding instruction that names Bazarr's
 setting (owner decision).
 
-What Bazarr sends, read from the source of 1.6.2, the latest stable release (D22), and unchanged
-since 1.6.1 and on the 1.6.3 betas (`lingarr_translator.py`); the contract tests check it against a
-real Bazarr:
+What Bazarr sends, read from the source of 1.6.2 and unchanged since 1.6.1 and on the
+1.6.3 betas (`lingarr_translator.py`). The contract tests check it against the release pinned in
+`tests/contract/compose.yaml` (D22).
 - `POST <endpoint>/api/translate/content`, with the key in `X-Api-Key`. Bazarr makes the key
   optional; zimuarr requires it and rejects every other caller. It is a JSON POST
   (`Content-Type: application/json`, from `python-requests`) with neither `Origin` nor
@@ -385,7 +385,7 @@ the app tells the owner plainly which version it is tested with, in setup and on
 status screens; the public health endpoint never shows a version. Responses are still validated, so
 a real difference in the API shows up as an error, not as wrong data.
 
-In zimuarr the service is Bazarr: 1.6.2 today. The tested release is the Bazarr image pinned in
+In zimuarr the service is Bazarr. The tested release is the Bazarr image pinned in
 `tests/contract/compose.yaml`; Dependabot proposes each new stable release there, and the update
 merges only once every contract test passes against it (`docs/SPEC.md`, "CI and repo tooling").
 `bazarr-instances` compares the version Bazarr reports (`GET /api/system/status`) with it, and

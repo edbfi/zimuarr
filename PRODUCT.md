@@ -58,7 +58,7 @@ Polar Control. Deep polar blue, seafoam primary actions, ice-blue informational 
 What exists:
 
 - **Decisions:** [docs/decisions.md](docs/decisions.md), the decided and open technical decisions, including what has been validated so far. Bazarr's translator contract (D20), its file handling (D23) and the Bazarr behaviour the held callback relies on (D25) were read from Bazarr 1.6.2's source.
-- **Contract tests:** `tests/contract/`, C1–C12 against a real, unmodified Bazarr 1.6.2, directly and through Caddy and nginx ([docs/SPEC-contract-spike.md](docs/SPEC-contract-spike.md)). Correlation by path and fingerprint, two episodes of one series at once and the held callback are proven (D20, D25).
+- **Contract tests:** `tests/contract/`, C1–C12 against the unmodified Bazarr release pinned in `tests/contract/compose.yaml`, directly and through Caddy and nginx ([docs/SPEC-contract-spike.md](docs/SPEC-contract-spike.md)). Correlation by path and fingerprint, two episodes of one series at once and the held callback are proven (D20, D25).
 - **Research:** [docs/research/bazarr.md](docs/research/bazarr.md), how the previous plan found Bazarr to behave, not re-verified: the mirror, language codes and failures.
 - **Design tokens:** `panda.config.ts`, which DESIGN.md describes.
 - **Surface briefs:** one per route in `.impeccable/surfaces/`: the built first-run claim (`/setup`) and nine proposed ones (login, Bazarr setup, dashboard, inventory item, policy, quarantine case, system, provider settings, budgets).
