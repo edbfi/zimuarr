@@ -282,8 +282,9 @@ terms, data, screens, configuration, provider abstractions, events, service name
 except Lingarr's name at the callback boundary and in the onboarding instruction that names Bazarr's
 setting (owner decision).
 
-The contract tests check Bazarr's [Lingarr translator](https://github.com/morpheus65535/bazarr/blob/v1.6.3/bazarr/subtitles/tools/translate/services/lingarr_translator.py)
-against the release pinned in `tests/contract/compose.yaml` (D22).
+The following describes what Bazarr's Lingarr translator sends and how it handles the answer.
+The contract tests run against the release pinned in `tests/contract/compose.yaml` (D22).
+
 - `POST <endpoint>/api/translate/content`, with the key in `X-Api-Key`. Bazarr makes the key
   optional; zimuarr requires it and rejects every other caller. It is a JSON POST
   (`Content-Type: application/json`, from `python-requests`) with neither `Origin` nor
@@ -294,12 +295,20 @@ against the release pinned in `tests/contract/compose.yaml` (D22).
   with `zh-CN`, `zh-TW`, `pt-BR` and `es-MX` for Bazarr's special cases), `mediaType` (`Episode` or
   `Movie`), `lines` as `position` and `line` pairs with blank lines left out, and
   `sourceSubtitlePath` and `translatedSubtitlePath`.
-- A configurable read timeout defaults to 32 minutes without a byte (D25). Bazarr makes up to
-  three attempts for a connection error or a 429. A 401, a server error, a `requests` timeout,
-  invalid JSON or a truncated chunked response fails the job without a retry.
+- The read timeout defaults to 32 minutes without a byte (D25). Bazarr makes up to three
+  attempts for a `requests.ConnectionError` or a 429. Before the response headers a read
+  timeout raises `ReadTimeout` and ends the job. While reading the body, the same timeout
+  raises `ConnectionError` and can trigger a retry. A truncated chunked response raises
+  `ChunkedEncodingError` and ends the job without a retry, as do a 401, a server error and
+  invalid JSON.
 - A 200 answer must be a JSON list of `position` and `line` pairs; valid JSON of any other shape
   fails the job at once, without a retry. Bazarr replaces only the positions present and
   non-empty, so completeness is checked against every position it sent.
+- Cancelling a running job leaves the content request in flight. Bazarr looks up the title
+  with `GET <endpoint>/api/TranslationRequest/requests` and sends a matching unfinished request
+  to `POST <endpoint>/api/TranslationRequest/cancel` if it finds one. The stand-in serves neither
+  route. The `translation` module must account for work that can still incur costs after
+  cancellation. A disconnect alone cannot signal cancellation.
 
 zimuarr matches a callback to its session by instance key, language pair, source path and
 destination path, and confirms the match with the fingerprint of the lines; the contract tests prove
@@ -586,22 +595,19 @@ and Bazarr's client reads the whole body before it parses it, so Bazarr sees one
   queue (`concurrent_jobs`, 8 on the owner's instances) next to searches, syncs and upgrades, and a
   job is busy until its callback returns. The per-instance concurrency in `admission` therefore
   stays below `concurrent_jobs`, so Bazarr's own work isn't starved.
-- **Known limit.** If a failure answer is lost without the connection closing, the default read
-  timeout outlasts the five minutes zimuarr keeps the failure. A repeated request can then run
-  the work again. Keeping failures for 32 minutes would refuse a deliberate new Translate click
-  for half an hour, and zimuarr can't tell the two apart. It needs a connection that dies silently, which a
-  Docker network rarely does, and costs at most one repeat within D24's limits (owner decision).
+- **Known limit.** If Bazarr receives the headers but the failure body stalls silently, its
+  default read timeout outlasts the five minutes zimuarr keeps the failure. The resulting
+  connection error can trigger a retry (D20). zimuarr cannot distinguish that retry from a new
+  Translate click. Keeping failures for 32 minutes would block deliberate attempts for half an
+  hour, so the owner accepts the cost of at most one repeat within D24's limits.
 
 `contract-spike` proved this end to end on 2026-11-05 against Bazarr 1.6.2, directly and through
 Caddy 2.11.8 and nginx 1.30.6 with compression on, and the contract tests keep proving it.
 
-Why: holding silently needs a custom server entry around adapter-bun to lift Bun's idle timeout,
-is cut by any proxy's read timeout and makes Bazarr's 32 minutes a hard limit. Answering "retry
-later" fails, because Bazarr's three attempts are over within seconds. Whitespace keeps the stock
-adapter, works through ordinary proxies and leaves the deadline to zimuarr. Ending a failure with a
-JSON object instead of invalid JSON makes Bazarr fail the job in one round trip, whichever attempt
-it was, and shows the reason in its log (owner decision, after a review by a second model that
-confirmed the Bazarr behaviour in `lingarr_translator.py` and `requests` 2.34.2).
+Holding silently would require raising Bun's idle timeout and would still hit the proxy's or
+Bazarr's read timeout. A 429 uses up Bazarr's attempts within seconds. Whitespace keeps the stock
+adapter, works through ordinary proxies and leaves the deadline to zimuarr. Both invalid JSON and
+a failure object end the job immediately. The owner chose the object so Bazarr logs the reason.
 
 ### D26. The master key: its format, its checks, and when it's required
 

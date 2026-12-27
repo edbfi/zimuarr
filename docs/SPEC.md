@@ -334,11 +334,12 @@ Decision numbers in these blocks are zimuarr's; each app cites its own.
   1. A provider's batch misses a position; the translator fills it with the source line and reports
      success, and Bazarr, which replaces only the positions present and non-empty, records a
      part-translated file as complete.
-  2. Bazarr's first callback times out while the work still runs; its retry is deduplicated to an
-     empty list, and Bazarr writes the untranslated file and logs success.
-  3. The work finishes after Bazarr gave up, and Bazarr's retry must get the result.
+  2. While the work still runs, Bazarr loses the connection before receiving headers or times
+     out while reading the body. Its retry is deduplicated to an empty list, and Bazarr writes
+     the untranslated file and logs success.
+  3. The work finishes after Bazarr gave up. A retry or later dispatch must get the result.
 
-  zimuarr rejects the first at the checks; in the other two the retry joins the running work or
+  zimuarr rejects the first at the checks. In the other two the repeated request joins the work or
   gets the kept output (D20), never an empty list (D24), and the work runs once (`translation`).
 
 #### providers

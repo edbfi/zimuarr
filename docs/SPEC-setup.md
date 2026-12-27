@@ -121,9 +121,9 @@ release the copy was taken with, since migrations only go forward. The README gi
 an e2e test restores a copy; the restore checks still to come are in
 [SPEC.md](SPEC.md#open-decisions-each-module-closes).
 
-An online backup, which needs no stop, is left out, because embedded Turso's online backup isn't
-validated. Its cost: a callback still held when the drain window ends fails its Bazarr job, since
-Bazarr's three attempts are over within seconds while zimuarr is stopped (D20).
+Embedded Turso's online backup hasn't been validated, so backups require a stop. If the drain
+window ends while a callback is still held, Bazarr gets a truncated response and fails the job
+without retrying (D20).
 
 ## Logging
 

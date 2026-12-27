@@ -1,6 +1,6 @@
-// The recording proxy between each Bazarr and its path to zimuarr (docs/SPEC-contract-spike.md):
-// it records when the response head and each run of body bytes reach Bazarr's side, so the tests
-// prove the heartbeat arrives through each reverse proxy, and it cuts connections on cue (C9, C10).
+// The recording proxy timestamps the response head and body bytes as it receives them from
+// zimuarr or the reverse proxy (docs/SPEC-contract-spike.md). It forwards them to Bazarr except
+// on a cued connection, where it withholds the entire response before cutting the connection.
 // It reads HTTP: chunked framing is removed before body bytes are counted, and compression is left
 // alone, so on the proxied paths a "body byte" may be compressed.
 import { connect, createServer, type Server, type Socket } from "node:net";
