@@ -549,6 +549,9 @@ async function writeSeeds(run: Run): Promise<void> {
 		const settings = {
 			auth: { apikey: run.bazarrApiKeys[instance] },
 			general: {
+				// Bazarr can parse Docker's default hostname (e.g. 79516e121791) as a number
+				// and reject C8's settings change with 406.
+				hostname: `bazarr-${instance}`,
 				// The owner's settings that matter to the contract (SPEC-contract-spike.md).
 				hi_extension: "sdh",
 				concurrent_jobs: 8,
