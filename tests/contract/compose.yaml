@@ -74,7 +74,7 @@ services:
   # Run once by setup to make the dummy videos.
   ffmpeg:
     profiles: [tools]
-    image: lscr.io/linuxserver/ffmpeg:9.0.2-cli-ls88@sha256:f4191c1abe18d75c49a23f7224d1403d55334f80013a47cb096f5056cf19617b
+    image: lscr.io/linuxserver/ffmpeg:9.1-cli-ls96@sha256:03edd818f750c2b144872eac9de11396efec9502fecebe4ad3491c84382dd07d
     user: ${CONTRACT_UID:?}:${CONTRACT_GID:?}
     volumes:
       - ${CONTRACT_MEDIA:?}:${CONTRACT_MEDIA:?}
