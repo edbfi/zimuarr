@@ -14,7 +14,7 @@ x-hotio: &hotio
 
 x-bazarr: &bazarr
   <<: *hotio
-  image: ghcr.io/hotio/bazarr:release-1.6.2@sha256:45e7ce03b4d5ade5b619b966a9bc6fbbb42788db88de380c1dbb5ba43184b2b2
+  image: ghcr.io/hotio/bazarr:release-v1.6.3@sha256:6d4e1e3c1bb63cb910d969b74394af8f3db238e20a785b808c9639173612e5e8
   ports: ["127.0.0.1::6767"]
 
 services:

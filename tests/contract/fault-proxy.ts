@@ -1,6 +1,6 @@
-// The recording proxy between each Bazarr and its path to zimuarr (docs/SPEC-contract-spike.md):
-// it records when the response head and each run of body bytes reach Bazarr's side, so the tests
-// prove the heartbeat arrives through each reverse proxy, and it cuts connections on cue (C9, C10).
+// The recording proxy timestamps the response head and body bytes as it receives them from
+// zimuarr or the reverse proxy (docs/SPEC-contract-spike.md). It forwards them to Bazarr except
+// on a cued connection, where it withholds the entire response before cutting the connection.
 // It reads HTTP: chunked framing is removed before body bytes are counted, and compression is left
 // alone, so on the proxied paths a "body byte" may be compressed.
 import { connect, createServer, type Server, type Socket } from "node:net";
@@ -11,7 +11,7 @@ export interface BodyRun {
 	bytes: number;
 	/** Every byte was a space (meaningful only without `content-encoding`). */
 	spaces: boolean;
-	/** False for the run withheld by a cut. */
+	/** False for every run withheld by a cut. */
 	delivered: boolean;
 }
 
@@ -210,13 +210,15 @@ export class FaultProxy {
 			const payload = reader.read(data, at);
 			if (payload.length > 0) {
 				const spaces = payload.every((byte) => byte === 0x20);
-				const withhold = cue?.kind === "cut-on-answer" && !spaces;
-				exchange.body.push({ at, bytes: payload.length, spaces, delivered: !withhold });
-				if (withhold) {
+				exchange.body.push({ at, bytes: payload.length, spaces, delivered: !cue });
+				if (cue?.kind === "cut-on-answer" && !spaces) {
 					finish("cut");
 					return;
 				}
 			}
+			// Bazarr retries a connection lost before the response, but fails a truncated 200.
+			// For C9 and C10, observe zimuarr's work while withholding even the response head.
+			if (cue) return;
 			client.write(data);
 			if (reader.complete) {
 				exchange.end = "complete";

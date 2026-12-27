@@ -1,5 +1,5 @@
 // The harness's client for one throwaway Bazarr: dispatch, jobs, history, log and the Lingarr token.
-// Bazarr 1.6.2 answers a dispatch with 204 and no job id, and keeps only its last 10 completed and
+// Bazarr answers a dispatch with 204 and no job id, and keeps only its last 10 completed and
 // 10 failed jobs, so a poller records every job from the moment it appears, dispatches in flight are
 // capped per instance, and a dispatch claims the new job whose name carries its language pair.
 import type { Row } from "./setup.ts";
