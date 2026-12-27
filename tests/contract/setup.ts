@@ -295,7 +295,6 @@ export interface Run {
 		nginx: number;
 	};
 	media?: {
-		seriesId: number;
 		radarrId: number;
 		episodeIds: { E1: number; E2: number };
 		videos: Record<Video, string>;
@@ -908,7 +907,6 @@ async function up(): Promise<void> {
 	]);
 	const ids = await episodeIds(run, sonarr.seriesId);
 	run.media = {
-		seriesId: sonarr.seriesId,
 		radarrId: radarr.radarrId,
 		episodeIds: ids,
 		videos: { ...sonarr.files, M: radarr.file },

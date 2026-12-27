@@ -282,23 +282,21 @@ terms, data, screens, configuration, provider abstractions, events, service name
 except Lingarr's name at the callback boundary and in the onboarding instruction that names Bazarr's
 setting (owner decision).
 
-What Bazarr sends, read from the source of 1.6.2 and unchanged since 1.6.1 and on the
-1.6.3 betas (`lingarr_translator.py`). The contract tests check it against the release pinned in
-`tests/contract/compose.yaml` (D22).
+The contract tests check Bazarr's [Lingarr translator](https://github.com/morpheus65535/bazarr/blob/v1.6.3/bazarr/subtitles/tools/translate/services/lingarr_translator.py)
+against the release pinned in `tests/contract/compose.yaml` (D22).
 - `POST <endpoint>/api/translate/content`, with the key in `X-Api-Key`. Bazarr makes the key
   optional; zimuarr requires it and rejects every other caller. It is a JSON POST
   (`Content-Type: application/json`, from `python-requests`) with neither `Origin` nor
   `Sec-Fetch-Site`, so SvelteKit's form check lets it through and `setup`'s cross-origin check
   treats it as a machine route (contract test C1).
-- A JSON body with `arrMediaId` (the Sonarr series id for episodes, the Radarr id for movies),
+- A JSON body with `arrMediaId` (the Sonarr episode id for episodes, the Radarr id for movies),
   `title` (with the source file's name), `sourceLanguage` and `targetLanguage` (two-letter codes,
-  with `zh-CN`, `zh-TW` and `pt-BR` for Bazarr's three special cases), `mediaType` (`Episode` or
+  with `zh-CN`, `zh-TW`, `pt-BR` and `es-MX` for Bazarr's special cases), `mediaType` (`Episode` or
   `Movie`), `lines` as `position` and `line` pairs with blank lines left out, and
   `sourceSubtitlePath` and `translatedSubtitlePath`.
-- A 32-minute read timeout: it fires after 32 minutes without a byte, so it doesn't limit the
-  whole request (D25). Bazarr tries three times in all, 1 second and then 2 to 3 seconds apart,
-  after a timeout, a connection error, 401, 429, a server error or a 200 that isn't valid JSON;
-  any other answer that isn't 200 fails the job at once.
+- A configurable read timeout defaults to 32 minutes without a byte (D25). Bazarr makes up to
+  three attempts for a connection error or a 429. A 401, a server error, a `requests` timeout,
+  invalid JSON or a truncated chunked response fails the job without a retry.
 - A 200 answer must be a JSON list of `position` and `line` pairs; valid JSON of any other shape
   fails the job at once, without a retry. Bazarr replaces only the positions present and
   non-empty, so completeness is checked against every position it sent.
@@ -311,10 +309,10 @@ Fingerprints follow how Bazarr builds its lines: HTML tags and `{…}` blocks re
 line break, blank lines left out and positions counted over every cue. The timeout and retry counts
 are Bazarr's current behaviour, not product decisions, so they are settings with these defaults.
 
-- **Retries join the running work.** A retry can arrive while zimuarr is still working on the
-  attempt before it: after a timeout, a server error, a reverse proxy's 502 or a 200 that isn't
-  valid JSON, Bazarr sends the same request again within seconds. The retry waits for that work, and
-  every waiting request gets the same full result (owner decision).
+- **Retries join the running work.** If the connection drops before Bazarr receives the response
+  headers, Bazarr can repeat the request within seconds while zimuarr is still working on the
+  first attempt (C9). The retry waits for that work, and every waiting request gets the same
+  full result (owner decision).
 - **A dispatch is a request, not a promise.** Bazarr answers it with 204 and no job id, runs
   translations in the same queue as its own searches (four jobs at a time by default) and loses
   that queue when it restarts. A session waits up to 6 hours for its first callback, and finished
@@ -554,8 +552,8 @@ every few seconds while it works, then writes the answer and closes. JSON allows
 and Bazarr's client reads the whole body before it parses it, so Bazarr sees one ordinary answer.
 
 - **Checks come first.** The key, the request's shape and admission are checked before the `200`,
-  so their failures still get a real status: `401` for the key, which Bazarr retries twice, and a
-  `4xx` that Bazarr doesn't retry for the rest. Two failures that happen in normal use answer at
+  so their failures still get a real status. A wrong key gets a single `401` (C8). Other refusals
+  use a `4xx` that Bazarr doesn't retry. Two failures that happen in normal use answer at
   once with the failure object below instead, because Bazarr logs a `4xx`'s body only at debug
   level: an empty `lines` (Bazarr sends one when every cue is blank once its markup is stripped)
   and a failure already kept for the job, which names itself as kept and says from when a new
@@ -565,7 +563,7 @@ and Bazarr's client reads the whole body before it parses it, so Bazarr sees one
   JSON object naming it, `{"error": "<code>: <reason>"}`: Bazarr takes valid JSON that isn't a list
   as a failure, doesn't retry, writes nothing and logs the object, so the reason shows in Bazarr's
   log.
-- **No ceiling from Bazarr.** Its 32-minute timeout is a read timeout, and each space resets it, so
+- **No ceiling from Bazarr.** Each space resets the read timeout, so
   how long a translation may take is zimuarr's own working deadline (D24, "Time"), set by
   `translation`.
 - **The heartbeat stays under Bun's idle timeout**, 10 seconds by default, which adapter-bun can
@@ -578,9 +576,9 @@ and Bazarr's client reads the whole body before it parses it, so Bazarr sees one
   `encode` and Traefik with `compress` passed them either way (tested 2026-10-25). A proxy with a
   limit on the whole response must exempt the callback; `translation` documents what each common
   proxy needs.
-- **The work outlives the connection.** A dropped connection doesn't stop the work, and Bazarr's
-  retry joins it or gets the kept result (D20). A result or failure is kept before its answer is
-  written, and finding an identity and registering new work is one step, so a retry never starts
+- **The work outlives the connection.** A dropped connection doesn't stop the work. A retry or
+  later dispatch joins it or gets the kept result (D20). A result or failure is kept before its
+  answer is written. Finding an identity and registering new work is one step, so a retry never starts
   the work twice. Shutting zimuarr down cuts held callbacks after adapter-bun's 30-second window;
   `translation` decides what survives a restart and documents a container stop grace period of at
   least that window (Docker's default is 10 seconds).
@@ -588,10 +586,10 @@ and Bazarr's client reads the whole body before it parses it, so Bazarr sees one
   queue (`concurrent_jobs`, 8 on the owner's instances) next to searches, syncs and upgrades, and a
   job is busy until its callback returns. The per-instance concurrency in `admission` therefore
   stays below `concurrent_jobs`, so Bazarr's own work isn't starved.
-- **Known limit.** A failure answer lost without the connection closing reaches Bazarr's read
-  timeout only after 32 minutes, when the failure is no longer kept, so Bazarr's retry runs the
-  work again. Keeping failures that long would refuse a deliberate new Translate click for half an
-  hour, and zimuarr can't tell the two apart. It needs a connection that dies silently, which a
+- **Known limit.** If a failure answer is lost without the connection closing, the default read
+  timeout outlasts the five minutes zimuarr keeps the failure. A repeated request can then run
+  the work again. Keeping failures for 32 minutes would refuse a deliberate new Translate click
+  for half an hour, and zimuarr can't tell the two apart. It needs a connection that dies silently, which a
   Docker network rarely does, and costs at most one repeat within D24's limits (owner decision).
 
 `contract-spike` proved this end to end on 2026-11-05 against Bazarr 1.6.2, directly and through

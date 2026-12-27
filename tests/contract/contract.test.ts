@@ -314,7 +314,7 @@ describe.concurrent("phase 1", () => {
 		for (const t of own) expect(t.job.status).toBe("completed");
 		const episode = JSON.parse(own[0]?.exchanges[0]?.requestBody?.toString("utf8") ?? "{}");
 		expect(episode).toMatchObject({
-			arrMediaId: run.media?.seriesId,
+			arrMediaId: run.media?.episodeIds.E1,
 			mediaType: "Episode",
 			sourceLanguage: "de",
 			targetLanguage: "ca",
@@ -476,6 +476,9 @@ describe.concurrent("phase 1", () => {
 
 	it("C9: a retry after a cut connection joins the running work, which runs once", async () => {
 		const t = await translate("C9", { cue: { kind: "cut-after", ms: 5000 } });
+		expect(t.exchanges[0]?.body).toContainEqual(
+			expect.objectContaining({ spaces: true, delivered: false }),
+		);
 		expect(t.job.status).toBe("completed");
 		expect(t.exchanges.map((e) => e.end)).toEqual(["cut", "complete"]);
 		const kinds = t.events.map((e) => e.event);
@@ -489,6 +492,9 @@ describe.concurrent("phase 1", () => {
 
 	it("C10: a retry after a lost answer, and a later dispatch, get the kept result without a second run", async () => {
 		const t = await translate("C10", { cue: { kind: "cut-on-answer" } });
+		expect(t.exchanges[0]?.body).toContainEqual(
+			expect.objectContaining({ spaces: false, delivered: false }),
+		);
 		expect(t.job.status).toBe("completed");
 		expect(t.exchanges.map((e) => e.end)).toEqual(["cut", "complete"]);
 		expect(t.events.map((e) => e.event)).toEqual(["received", "answered", "received", "replayed"]);
@@ -510,12 +516,12 @@ describe.concurrent("phase 1", () => {
 });
 
 describe("phase 2", () => {
-	it("C8: a wrong key gives three attempts, then a failed job, and nothing written", async () => {
+	it("C8: a wrong key fails the job on the first 401 and writes nothing", async () => {
 		await bazarrs.nginx.setLingarrToken("wrong-key");
 		try {
 			const t = await translate("C8-key");
 			expect(t.job.status).toBe("failed");
-			expect(t.exchanges.map((e) => e.status)).toEqual([401, 401, 401]);
+			expect(t.exchanges.map((e) => e.status)).toEqual([401]);
 			expect(await exists(t.destination)).toBe(false);
 			expect(await logged("nginx", "Authentication failed")).toBe(true);
 		} finally {
@@ -531,6 +537,9 @@ describe("phase 2", () => {
 			const first = t.exchanges[0] as Exchange;
 			const held = (first.endedAt ?? 0) - (first.responseHeadAt ?? 0);
 			cases["C6-off"] = { ...(cases["C6-off"] as object), firstConnectionHeldMs: held };
+			expect(t.job.status).toBe("failed");
+			expect(t.exchanges.map((e) => e.status)).toEqual([200]);
+			expect(await exists(t.destination)).toBe(false);
 			expect(first.end).not.toBe("complete");
 			expect(held).toBeGreaterThan(9000);
 			expect(held).toBeLessThan(15_000);

@@ -11,7 +11,7 @@ export interface BodyRun {
 	bytes: number;
 	/** Every byte was a space (meaningful only without `content-encoding`). */
 	spaces: boolean;
-	/** False for the run withheld by a cut. */
+	/** False for every run withheld by a cut. */
 	delivered: boolean;
 }
 
@@ -210,13 +210,15 @@ export class FaultProxy {
 			const payload = reader.read(data, at);
 			if (payload.length > 0) {
 				const spaces = payload.every((byte) => byte === 0x20);
-				const withhold = cue?.kind === "cut-on-answer" && !spaces;
-				exchange.body.push({ at, bytes: payload.length, spaces, delivered: !withhold });
-				if (withhold) {
+				exchange.body.push({ at, bytes: payload.length, spaces, delivered: !cue });
+				if (cue?.kind === "cut-on-answer" && !spaces) {
 					finish("cut");
 					return;
 				}
 			}
+			// Bazarr retries a connection lost before the response, but fails a truncated 200.
+			// For C9 and C10, observe zimuarr's work while withholding even the response head.
+			if (cue) return;
 			client.write(data);
 			if (reader.complete) {
 				exchange.end = "complete";
