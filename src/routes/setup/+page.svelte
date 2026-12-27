@@ -230,7 +230,7 @@ fragment, so it works without JavaScript; `main` takes focus from it. -->
 		<form
 			method="post"
 			novalidate
-			use:enhance={submit}
+			{@attach enhance(submit)}
 			class={css({
 				display: "flex",
 				flexDirection: "column",
