@@ -60,13 +60,13 @@ the variable and what is wrong, never echoing the value.
 
 **adapter-bun's own variables** (`SHUTDOWN_TIMEOUT`, `CONNECTION_IDLE_TIMEOUT`, `BODY_SIZE_LIMIT`)
 are read and checked by the adapter, with its own defaults and messages, which may echo a malformed
-value; the app adds no code for them, and the README lists them. The container's stop timeout must
-exceed `SHUTDOWN_TIMEOUT` plus the app's 5-second cleanup, so the image's Compose templates set
-`stop_grace_period` (Docker's default is 10 seconds). (zimuarr: this is stricter than the grace
-period of at least the drain window that D25 asks `translation` to document, and `translation`
-cites it when it documents its own.) The adapter already exempts event streams from
+value; the app adds no code for them, and [setup.md](setup.md#server) lists them. The container's
+stop timeout must exceed `SHUTDOWN_TIMEOUT` plus the app's 5-second cleanup, so the image's Compose
+templates set `stop_grace_period` (Docker's default is 10 seconds). (zimuarr: this is stricter than
+the grace period of at least the drain window that D25 asks `translation` to document, and
+`translation` cites it when it documents its own.) The adapter already exempts event streams from
 `CONNECTION_IDLE_TIMEOUT`. (zimuarr) Bazarr's held callback isn't an event stream: its keep-alive
-space must come more often than that timeout (D25), so the README says to keep it above the
+space must come more often than that timeout (D25), so setup.md says to keep it above the
 5-second heartbeat. `BODY_SIZE_LIMIT` stays at its default: the longest realistic callback is under
 half of it (`contract-spike`, C12).
 
@@ -117,8 +117,8 @@ D5, D6 and D14 hold the engine, the access rules and the validated versions.
 (zimuarr) The database is one file plus the files Turso keeps beside it (`zimuarr.db-wal`), so a
 backup is the whole folder, copied while zimuarr is stopped, with the master key kept apart; a
 restore puts the folder back and starts with the same key (D26), and after a bad upgrade, with the
-release the copy was taken with, since migrations only go forward. The README gives the steps, and
-an e2e test restores a copy; the restore checks still to come are in
+release the copy was taken with, since migrations only go forward. [setup.md](setup.md#database)
+gives the steps, and an e2e test restores a copy; the restore checks still to come are in
 [SPEC.md](SPEC.md#open-decisions-each-module-closes).
 
 Embedded Turso's online backup hasn't been validated, so backups require a stop. If the drain
@@ -191,7 +191,7 @@ What later modules must keep:
 
 **When `ORIGIN` or a proxy fix is still needed:** behind a proxy that rewrites `Host`, over plain
 HTTP for every browser, and over HTTPS only for browsers without `Sec-Fetch-Site` (Safari before
-16.4, Firefox before 90, Chrome before 76). The README gives the fix.
+16.4, Firefox before 90, Chrome before 76). [setup.md](setup.md#reverse-proxy) gives the fix.
 
 **Accepted residual risks.** Over plain HTTP, the `Origin` and `Host` comparison can't tell `http`
 from `https`, which is harmless on a port that speaks only HTTP; over HTTPS it affects only
