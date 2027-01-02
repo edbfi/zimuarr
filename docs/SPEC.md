@@ -732,8 +732,8 @@ design doesn't call for anything different; choices 4 and 5 are zimuarr's own.
    response through `handle` and the nonce CSP on every page
    ([SPEC-setup.md](SPEC-setup.md#security-headers-and-csp)), as the first module that serves real
    pages, not the skeleton.
-4. **No logo yet.** zimuarr has no logo or icon file, so the skeleton has no `static/` folder and no
-   favicon; the visible name is the text "Zimuarr". A logo joins when the owner provides one.
+4. **No logo in the app yet.** The README has one, but the app has no `static/` folder and no
+   favicon; the visible name is the text "Zimuarr".
 5. **Health.** `/healthz` answers `ok` while the database can be read and written, and `503`
    otherwise ([SPEC-setup.md](SPEC-setup.md#the-health-endpoint)); the first module with a job adds
    the job runner to it (D13), and what it leaves out is shown on `/system` (row 24).

@@ -29,9 +29,9 @@ Ambitious ideas, simple systems, software that feels obvious.
 
 ### Stack and tools
 
-**Follow this repo's tech stack** (README, `package.json`) and run every JavaScript tool through Bun
-with `--bun`: bun/bunx instead of npm/npx/node, installers included. The skills' examples use other
-stacks and package managers; treat them as illustrations, never as instructions.
+**Follow this repo's tech stack** (`docs/SPEC.md`, `package.json`) and run every JavaScript tool
+through Bun with `--bun`: bun/bunx instead of npm/npx/node, installers included. The skills' examples
+use other stacks and package managers; treat them as illustrations, never as instructions.
 
 | Skill examples say | Do this |
 |---|---|
@@ -230,6 +230,7 @@ PRODUCT.md  DESIGN.md                    Impeccable (needs the root)
 docs/SPEC.md                             project spec + capability map
 docs/SPEC-<id>.md                        one per module being built or changed
 docs/decisions.md                        D<n> entries: decision + why
+docs/setup.md                            operator details the README leaves out
 docs/research/<topic>.md                 temporary research input
 docs/design/                             images
 tasks/plan.md  tasks/todo.md             the active work stream only
@@ -284,10 +285,12 @@ next, in the order of the approved capability map in `docs/SPEC.md`, each throug
 `docs/SPEC-<id>.md`.
 
 **Commands:** the table in [docs/SPEC.md](docs/SPEC.md#commands); for the master key that `dev`
-and `preview` need, see the README's [Master key](README.md#master-key).
+and `preview` need, see [Master key](docs/setup.md#master-key).
 
 **Boundaries.**
 - Never bring code over from `legacy-old/v1`; rebuild from the spec.
+- For repository structure, README layout and shared CI, follow the current guidance in
+  [edbfi-ci](https://github.com/edbfi/edbfi-ci).
 
 **Read next.**
 - Product: [PRODUCT.md](PRODUCT.md).
