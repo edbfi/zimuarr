@@ -116,8 +116,8 @@ D5, D6 and D14 hold the engine, the access rules and the validated versions.
 
 (zimuarr) The database is one file plus the files Turso keeps beside it (`zimuarr.db-wal`), so a
 backup is the whole folder, copied while zimuarr is stopped, with the master key kept apart; a
-restore puts the folder back and starts with the same key (D26), and after a bad upgrade, with the
-release the copy was taken with, since migrations only go forward. [setup.md](setup.md#database)
+restore replaces the whole folder and starts with the same key (D26), and after a bad upgrade, with
+the release the copy was taken with, since migrations only go forward. [setup.md](setup.md#database)
 gives the steps, and an e2e test restores a copy; the restore checks still to come are in
 [SPEC.md](SPEC.md#open-decisions-each-module-closes).
 

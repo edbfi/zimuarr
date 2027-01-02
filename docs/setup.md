@@ -36,7 +36,7 @@ If you see "Access denied" when you submit a form:
 - **If it isn't set,** the proxy changes the `Host` header. Set `ORIGIN`, or pass `Host` on. In nginx, use `proxy_set_header Host $http_host;`.
 
 > [!WARNING]
-> Once someone opens Zimuarr over HTTPS, their browser uses only HTTPS for that host name, on every port, for a year. Give Zimuarr its own host name if other apps there use plain HTTP.
+> Once someone opens Zimuarr over HTTPS, their browser uses only HTTPS for that host name, on every port, for a year. Before you turn on HTTPS, give Zimuarr its own host name if other apps there use plain HTTP.
 
 ## Server
 
