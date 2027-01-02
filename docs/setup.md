@@ -28,14 +28,15 @@ To restore, stop Zimuarr, put the folder back and start it with the same key. Af
 
 ## Reverse proxy
 
-If you see "Access denied" when you submit a form, Zimuarr can't match the browser's address to its own:
+If your proxy changes the `Host` header, set `ORIGIN` to the address browsers use, such as `https://zimuarr.example`, without a path. Otherwise leave it out, rather than empty.
+
+If you see "Access denied" when you submit a form:
 
 - **If `ORIGIN` is set,** it must match the address in the browser exactly.
 - **If not,** the proxy changes the `Host` header. Set `ORIGIN`, or pass `Host` on. In nginx, use `proxy_set_header Host $http_host;`.
 
-| Variable | Holds | Default |
-| --- | --- | --- |
-| `ORIGIN` | the address browsers use, such as `https://zimuarr.example`, without a path; leave it out rather than empty | none |
+> [!WARNING]
+> Once you open Zimuarr over HTTPS, your browser uses only HTTPS for that host name, on every port, for a year. Give Zimuarr its own host name if other apps there use plain HTTP.
 
 ## Server
 
