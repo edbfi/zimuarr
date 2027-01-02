@@ -4,7 +4,7 @@ Set variables in the environment or in a `.env` file in the working directory, t
 
 ## Master key
 
-Generate a key once, with `openssl rand -base64 32`. Set it in one of these, never both:
+Generate a key once, with `openssl rand -base64 32`, and keep a copy. Set it in one of these, never both:
 
 | Variable | Holds |
 | --- | --- |
