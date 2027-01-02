@@ -20,11 +20,11 @@ If you changed the key by mistake, set the old one back. If you must change it, 
 
 ## Database
 
-Keep the database folder on a persistent volume. The database is `data/zimuarr.db` in the working directory, unless `ZIMUARR_DATABASE_PATH` names another file.
+Give the database a folder of its own, on a persistent volume. The database is `data/zimuarr.db` in the working directory, unless `ZIMUARR_DATABASE_PATH` names another file.
 
-To back up, stop Zimuarr and copy the whole folder. The `.db` file alone can miss recent changes. Keep a copy of the master key too, but not in the same place.
+To back up, stop Zimuarr and copy the whole folder. The `.db` file alone is not a backup: some or all of the data, even the owner account, can be in the files beside it. Keep a copy of the master key too, but not in the same place.
 
-To restore, stop Zimuarr, put the folder back and start it with the same key. After a bad upgrade, also go back to the version the backup was made with.
+To restore, stop Zimuarr, replace the whole folder with the copy, and start Zimuarr with the same key. After a bad upgrade, also go back to the version the backup was made with.
 
 ## Reverse proxy
 
@@ -33,10 +33,10 @@ If your proxy changes the `Host` header, set `ORIGIN` to the address browsers us
 If you see "Access denied" when you submit a form:
 
 - **If `ORIGIN` is set,** it must match the address in the browser exactly.
-- **If not,** the proxy changes the `Host` header. Set `ORIGIN`, or pass `Host` on. In nginx, use `proxy_set_header Host $http_host;`.
+- **If it isn't set,** the proxy changes the `Host` header. Set `ORIGIN`, or pass `Host` on. In nginx, use `proxy_set_header Host $http_host;`.
 
 > [!WARNING]
-> Once you open Zimuarr over HTTPS, your browser uses only HTTPS for that host name, on every port, for a year. Give Zimuarr its own host name if other apps there use plain HTTP.
+> Once someone opens Zimuarr over HTTPS, their browser uses only HTTPS for that host name, on every port, for a year. Give Zimuarr its own host name if other apps there use plain HTTP.
 
 ## Server
 
